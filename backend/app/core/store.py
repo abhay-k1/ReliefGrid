@@ -11,7 +11,7 @@ from app.core.domain import (
 
 
 class InMemoryStore:
-    """Shared data layer for Module 1 (replaced by PostGIS + Redis in Module 3)."""
+    """Shared data layer for Modules 1–3 (swap for PostGIS + Redis in production)."""
 
     def __init__(self) -> None:
         self.reset()
@@ -23,12 +23,18 @@ class InMemoryStore:
         self.stock: dict[UUID, dict[str, dict[str, Any]]] = {}
         self.tasks: dict[UUID, TaskRecord] = {}
         self.closed_roads: set[str] = set()
+        self.feature_flags: dict[str, bool] = {
+            "ai_extraction": True,
+            "use_optimizer": True,
+            "silent_zone_scouting": True,
+        }
         self.zones: dict[str, dict[str, Any]] = {
             "ZONE-14": {
                 "code": "ZONE-14",
                 "name": "Riverside Ward 14",
                 "population_estimate": 4200,
                 "flood_risk_score": 0.86,
+                "expected_reports_per_hour": 8.0,
                 "is_silent_flagged": False,
             },
             "ZONE-07": {
@@ -36,6 +42,7 @@ class InMemoryStore:
                 "name": "East Embankment 7",
                 "population_estimate": 3100,
                 "flood_risk_score": 0.91,
+                "expected_reports_per_hour": 6.5,
                 "is_silent_flagged": True,
             },
         }

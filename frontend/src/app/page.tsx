@@ -1,7 +1,7 @@
-import Link from "next/link";
 import React from "react";
 import { ScoutCellMark } from "@/components/ScoutCellMark";
 import { ScoutGridStage } from "@/components/ScoutGridStage";
+import { SiteHeader } from "@/components/SiteHeader";
 
 const STAGES = [
   {
@@ -30,64 +30,7 @@ export default function HomePage() {
   return (
     <main>
       {/* Navigation */}
-      <header style={{ padding: "0 24px" }}>
-        <div
-          className="rg-container"
-          style={{
-            padding: "20px 0",
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "16px",
-          }}
-        >
-          <a
-            href="#top"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              color: "#F1EDE4",
-            }}
-          >
-            <ScoutCellMark size={34} variant="dark" />
-            <span
-              className="rg-display"
-              style={{
-                fontSize: "24px",
-                letterSpacing: "-0.02em",
-                lineHeight: 1,
-              }}
-            >
-              ReliefGrid
-            </span>
-          </a>
-
-          <nav
-            aria-label="Primary"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: "8px 28px",
-            }}
-          >
-            <a href="#how" className="rg-nav-link">
-              How it works
-            </a>
-            <a href="#silent" className="rg-nav-link">
-              Silent zones
-            </a>
-            <a href="#proof" className="rg-nav-link">
-              Proof
-            </a>
-            <Link href="/architecture" className="rg-nav-link">
-              Architecture
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader active="home" />
 
       {/* Hero */}
       <section id="top" style={{ padding: "40px 24px 72px" }}>
