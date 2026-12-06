@@ -2,49 +2,16 @@
 
 import React, { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
+import {
+  DispatchTask,
+  ReliefState,
+  TaskStatus,
+  loadReliefState,
+  saveReliefState,
+} from "@/lib/reliefEngine";
 
-type TaskState =
-  | "notified"
-  | "accepted"
-  | "en_route"
-  | "delivered"
-  | "closed";
-
-interface VolunteerTask {
-  id: string;
-  zone: string;
-  need: string;
-  headcount: number;
-  urgency: "CRITICAL" | "HIGH";
-  vehicle: string;
-  routeNote: string;
-  status: TaskState;
-}
-
-const INITIAL_TASKS: VolunteerTask[] = [
-  {
-    id: "TASK-401",
-    zone: "ZONE-14 · Riverside Ward 14",
-    need: "Roof rescue (12 people, 2 children)",
-    headcount: 12,
-    urgency: "CRITICAL",
-    vehicle: "Boat (RES-BOAT-1)",
-    routeNote: "Main bridge flooded — take East Canal approach (14 min ETA).",
-    status: "notified",
-  },
-  {
-    id: "TASK-402",
-    zone: "ZONE-21 · Lowland Colony 21",
-    need: "Insulin & emergency medical kit",
-    headcount: 3,
-    urgency: "HIGH",
-    vehicle: "Medical Van (RES-VAN-1)",
-    routeNote: "NH-48 service lane clear — 11 min ETA.",
-    status: "accepted",
-  },
-];
-
-const NEXT_STATUS: Record<TaskState, { next: TaskState; label: string } | null> = {
+const NEXT_STATUS: Record<TaskStatus, { next: TaskStatus; label: string } | null> = {
+  proposed: { next: "notified", label: "Notify volunteer" },
   notified: { next: "accepted", label: "Accept task" },
   accepted: { next: "en_route", label: "Start route (En route)" },
   en_route: { next: "delivered", label: "Confirm delivery" },
@@ -53,17 +20,18 @@ const NEXT_STATUS: Record<TaskState, { next: TaskState; label: string } | null> 
 };
 
 export default function VolunteerPage() {
-  const [tasks, setTasks] = useState<VolunteerTask[]>(INITIAL_TASKS);
+  const [state, setState] = useState<ReliefState>(() => loadReliefState());
   const [scoutReply, setScoutReply] = useState<string | null>(null);
 
   const advanceTask = (id: string) => {
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id !== id) return t;
-        const step = NEXT_STATUS[t.status];
-        return step ? { ...t, status: step.next } : t;
-      })
-    );
+    const nextTasks: DispatchTask[] = state.tasks.map((t) => {
+      if (t.id !== id) return t;
+      const step = NEXT_STATUS[t.status];
+      return step ? { ...t, status: step.next } : t;
+    });
+    const nextState: ReliefState = { ...state, tasks: nextTasks };
+    saveReliefState(nextState);
+    setState(nextState);
   };
 
   return (
@@ -73,15 +41,15 @@ export default function VolunteerPage() {
       <section className="rg-hero-compact">
         <div
           className="rg-container"
-          style={{ display: "flex", flexDirection: "column", gap: "16px" }}
+          style={{ display: "flex", flexDirection: "column", gap: "14px" }}
         >
           <div className="rg-eyebrow" style={{ color: "#F05A22" }}>
-            Volunteer PWA / Task feed &amp; delivery confirmation
+            Volunteer Task Feed
           </div>
           <h1
             className="rg-display"
             style={{
-              fontSize: "clamp(32px, 4.4vw, 56px)",
+              fontSize: "clamp(30px, 4.4vw, 54px)",
               lineHeight: 1.04,
             }}
           >
@@ -93,13 +61,13 @@ export default function VolunteerPage() {
       <section className="rg-section-paper">
         <div
           className="rg-container"
-          style={{ display: "flex", flexDirection: "column", gap: "32px" }}
+          style={{ display: "flex", flexDirection: "column", gap: "28px" }}
         >
           {/* One-tap silent-zone scout ping */}
           <div
             style={{
               border: "2px solid #16181A",
-              padding: "20px",
+              padding: "18px",
               display: "flex",
               flexDirection: "column",
               gap: "12px",
@@ -108,7 +76,7 @@ export default function VolunteerPage() {
             <div className="rg-eyebrow" style={{ color: "#C23B0B" }}>
               Silent-zone scout check · ZONE-07 (East Embankment 7)
             </div>
-            <p style={{ fontSize: "16px", lineHeight: 1.45 }}>
+            <p style={{ fontSize: "15px", lineHeight: 1.45 }}>
               Zero reports received in 60 min despite 92% flood risk. Are you
               near East Embankment 7?
             </p>
@@ -147,7 +115,7 @@ export default function VolunteerPage() {
             )}
           </div>
 
-          {/* Assigned tasks */}
+          {/* Live assigned tasks */}
           <div
             style={{
               display: "grid",
@@ -155,7 +123,7 @@ export default function VolunteerPage() {
               gap: "20px",
             }}
           >
-            {tasks.map((task) => {
+            {state.tasks.map((task) => {
               const step = NEXT_STATUS[task.status];
               return (
                 <div
@@ -176,7 +144,9 @@ export default function VolunteerPage() {
                       fontSize: "12px",
                     }}
                   >
-                    <span>{task.id}</span>
+                    <span>
+                      {task.id} · {task.zoneCode}
+                    </span>
                     <span
                       style={{
                         color:
@@ -188,14 +158,8 @@ export default function VolunteerPage() {
                       {task.status.replace("_", " ")}
                     </span>
                   </div>
-                  <div
-                    className="rg-eyebrow"
-                    style={{ fontSize: "11px", color: "#5E584B" }}
-                  >
-                    {task.zone}
-                  </div>
-                  <h2 className="rg-display" style={{ fontSize: "21px" }}>
-                    {task.need}
+                  <h2 className="rg-display" style={{ fontSize: "20px" }}>
+                    {task.title}
                   </h2>
                   <p style={{ fontSize: "15px", lineHeight: 1.45 }}>
                     <strong>Vehicle:</strong> {task.vehicle}

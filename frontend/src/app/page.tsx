@@ -1,3 +1,4 @@
+import Link from "next/link";
 import React from "react";
 import { ScoutCellMark } from "@/components/ScoutCellMark";
 import { ScoutGridStage } from "@/components/ScoutGridStage";
@@ -77,13 +78,26 @@ export default function HomePage() {
               truck or volunteer. Then it follows up until delivery is
               confirmed.
             </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
-              <a href="#how" className="rg-btn-primary">
-                See how it works
-              </a>
-              <a href="#silent" className="rg-btn-secondary">
-                Why silence matters
-              </a>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
+              <Link href="/report" className="rg-btn-primary">
+                I Need Help
+              </Link>
+              <Link href="/volunteer" className="rg-btn-secondary">
+                Volunteer
+              </Link>
+              <Link
+                href="/command-center"
+                style={{
+                  padding: "10px 6px",
+                  fontFamily: "var(--font-mono), monospace",
+                  fontSize: "13px",
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "#B9B2A0",
+                }}
+              >
+                Command Center →
+              </Link>
             </div>
           </div>
 
@@ -352,7 +366,10 @@ export default function HomePage() {
             }}
           >
             <span>ReliefGrid / Help, in order of need</span>
-            <span>Project preview, Dec 2026</span>
+            <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
+              <Link href="/architecture">Architecture</Link>
+              <Link href="/roadmap">Roadmap</Link>
+            </div>
           </div>
         </div>
       </footer>

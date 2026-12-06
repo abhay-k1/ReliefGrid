@@ -15,11 +15,9 @@ interface SiteHeaderProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/report", label: "Report need", key: "report" },
+  { href: "/report", label: "Need Help", key: "report" },
   { href: "/volunteer", label: "Volunteer", key: "volunteer" },
-  { href: "/command-center", label: "Command center", key: "command-center" },
-  { href: "/architecture", label: "Architecture", key: "architecture" },
-  { href: "/roadmap", label: "Roadmap", key: "roadmap" },
+  { href: "/command-center", label: "Command", key: "command-center" },
 ] as const;
 
 export function SiteHeader({ active = "home" }: SiteHeaderProps) {
@@ -61,14 +59,18 @@ export function SiteHeader({ active = "home" }: SiteHeaderProps) {
           </span>
         </Link>
 
-        {/* Desktop nav */}
+        {/* Desktop nav: 3 focused operational tabs */}
         <nav aria-label="Primary" className="rg-desktop-nav">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.key}
               href={item.href}
               className="rg-nav-link"
-              style={active === item.key ? { color: "#F05A22" } : undefined}
+              style={
+                active === item.key
+                  ? { color: "#F05A22", fontWeight: 700 }
+                  : undefined
+              }
             >
               {item.label}
             </Link>
