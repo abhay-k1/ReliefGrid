@@ -19,6 +19,7 @@ html {
   scroll-behavior: smooth;
   background: var(--rg-ink);
   color: var(--rg-paper);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -36,6 +37,12 @@ a {
   text-decoration: none;
 }
 
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
 a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--rg-signal);
@@ -50,13 +57,17 @@ button:focus-visible {
 .rg-section-dark {
   background: var(--rg-ink);
   color: var(--rg-paper);
-  padding: 88px 24px;
+  padding: 80px 24px;
 }
 
 .rg-section-paper {
   background: var(--rg-paper);
   color: var(--rg-ink);
-  padding: 88px 24px;
+  padding: 80px 24px;
+}
+
+.rg-hero-compact {
+  padding: 36px 24px 56px;
 }
 
 .rg-eyebrow {
@@ -73,15 +84,54 @@ button:focus-visible {
   letter-spacing: -0.03em;
 }
 
+.rg-desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
 .rg-nav-link {
   padding: 10px 0;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--rg-paper);
   transition: color 150ms ease;
+  white-space: nowrap;
 }
 
 .rg-nav-link:hover {
   color: var(--rg-signal);
+}
+
+.rg-mobile-toggle {
+  display: none;
+  min-height: 44px;
+  padding: 0 14px;
+  background: transparent;
+  color: var(--rg-paper);
+  border: 1px solid var(--rg-mud);
+  border-radius: 2px;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.rg-mobile-drawer {
+  display: none;
+  flex-direction: column;
+  padding: 8px 0 16px;
+  border-top: 1px solid #22262a;
+}
+
+.rg-mobile-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--rg-paper);
+  border-bottom: 1px solid #22262a;
 }
 
 .rg-btn-primary {
@@ -97,7 +147,7 @@ button:focus-visible {
   border-radius: 2px;
   border: 1px solid var(--rg-signal);
   cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition: background-color 150ms ease;
 }
 
 .rg-btn-primary:hover {
@@ -125,6 +175,21 @@ button:focus-visible {
   color: var(--rg-signal);
 }
 
+.rg-btn-paper-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  background: transparent;
+  color: var(--rg-ink);
+  font-size: 15px;
+  font-weight: 700;
+  border: 1px solid var(--rg-ink);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
 .rg-hush-cell {
   background-color: #16181a;
   background-image: repeating-linear-gradient(
@@ -137,9 +202,32 @@ button:focus-visible {
   box-shadow: inset 0 0 0 1px #22262a;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
+  .rg-desktop-nav {
+    display: none;
+  }
+
+  .rg-mobile-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rg-mobile-drawer {
+    display: flex;
+  }
+
   .rg-section-dark,
   .rg-section-paper {
-    padding: 64px 20px;
+    padding: 48px 16px;
+  }
+
+  .rg-hero-compact {
+    padding: 24px 16px 36px;
+  }
+
+  .rg-btn-primary,
+  .rg-btn-secondary {
+    width: 100%;
   }
 }

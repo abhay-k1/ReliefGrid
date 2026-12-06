@@ -33,23 +33,23 @@ export default function HomePage() {
       <SiteHeader active="home" />
 
       {/* Hero */}
-      <section id="top" style={{ padding: "40px 24px 72px" }}>
+      <section id="top" className="rg-hero-compact">
         <div
           className="rg-container"
           style={{
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
-            gap: "48px",
+            gap: "36px 48px",
           }}
         >
           <div
             style={{
-              flex: "1 1 420px",
+              flex: "1 1 300px",
               minWidth: 0,
               display: "flex",
               flexDirection: "column",
-              gap: "28px",
+              gap: "24px",
             }}
           >
             <div className="rg-eyebrow" style={{ color: "#F05A22" }}>

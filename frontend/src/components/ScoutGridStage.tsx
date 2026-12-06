@@ -167,7 +167,8 @@ export function ScoutGridStage() {
   return (
     <div
       style={{
-        flex: "1 1 520px",
+        flex: "1 1 340px",
+        width: "100%",
         minWidth: 0,
         maxWidth: "720px",
         display: "flex",

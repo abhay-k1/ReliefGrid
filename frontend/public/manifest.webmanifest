@@ -1,0 +1,16 @@
+{
+  "name": "ReliefGrid",
+  "short_name": "ReliefGrid",
+  "description": "Help, in order of need. Offline-first disaster response and coordination.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#16181A",
+  "theme_color": "#16181A",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
