@@ -1,3 +1,4 @@
+import Link from "next/link";
 import React from "react";
 import { ScoutCellMark } from "@/components/ScoutCellMark";
 import { ScoutGridStage } from "@/components/ScoutGridStage";
@@ -81,6 +82,9 @@ export default function HomePage() {
             <a href="#proof" className="rg-nav-link">
               Proof
             </a>
+            <Link href="/architecture" className="rg-nav-link">
+              Architecture
+            </Link>
           </nav>
         </div>
       </header>
