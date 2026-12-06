@@ -1,0 +1,27 @@
+# Dependencies & builds
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+dist/
+build/
+
+# Python / backend (future)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
