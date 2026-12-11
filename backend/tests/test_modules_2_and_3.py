@@ -112,6 +112,17 @@ class TestModules2And3(unittest.TestCase):
         self.assertEqual(flags.status_code, 200)
         self.assertFalse(flags.json()["use_optimizer"])
 
+    def test_priority_queue_and_first_move(self) -> None:
+        res = self.client.get(
+            "/api/v1/command-center/priority-queue",
+            headers={"X-Role": "coordinator"},
+        )
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertIsNotNone(body["recommended_first_move"])
+        self.assertEqual(body["recommended_first_move"]["zone_code"], "ZONE-07")
+        self.assertGreaterEqual(len(body["queue"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
