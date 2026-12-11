@@ -4,6 +4,11 @@ from typing import Any
 
 from app.core.domain import GeoPoint, NeedUrgency
 
+try:
+    from ortools.sat.python import cp_model as _cp_model  # pragma: no cover
+except (ImportError, OSError):
+    _cp_model = None
+
 URGENCY_WEIGHTS: dict[NeedUrgency, float] = {
     NeedUrgency.CRITICAL: 10.0,
     NeedUrgency.HIGH: 5.0,

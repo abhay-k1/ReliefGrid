@@ -4,6 +4,10 @@ import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
+  clearPendingReportsIdb,
+  putPendingReportIdb,
+} from "@/lib/offlineDb";
+import {
   Channel,
   DispatchTask,
   LiveReport,
@@ -83,13 +87,17 @@ export default function ReportPage() {
         latest = { report: res.report, task: res.createdTask };
       }
       saveReliefState(current);
+      void clearPendingReportsIdb();
       if (latest) setLastResult(latest);
       return current;
     });
   }, []);
 
-  // Real browser online/offline listeners
+  // Real browser Service Worker + online/offline listeners
   useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
     const onOffline = () => setOfflineSim(true);
     const onOnline = () => syncAll();
     window.addEventListener("offline", onOffline);
@@ -176,6 +184,16 @@ export default function ReportPage() {
       photoFileName: photoName,
       offline: offlineSim,
     });
+    if (offlineSim) {
+      void putPendingReportIdb({
+        idempotencyKey: report.id,
+        channel,
+        mediaKind,
+        zoneCode: zone,
+        rawText: text.trim(),
+        createdAt: report.createdAt,
+      });
+    }
     setState(nextState);
     setLastResult({ report, task: createdTask });
     setText("");

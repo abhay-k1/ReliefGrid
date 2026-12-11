@@ -315,7 +315,10 @@ export default function CommandCenterPage() {
             >
               LIVE SITREP: {state.reports.length} reports ·{" "}
               {state.clusters.length} clusters · {state.tasks.length} tasks (
-              {closedCount} closed) · {verifyQueue.length} in human verify queue
+              {closedCount} closed) · {verifyQueue.length} in human verify queue ·{" "}
+              <a href="/sentinel" style={{ color: "#F05A22", textDecoration: "underline" }}>
+                Open ReliefGrid Sentinel (Geo-Broadcast) →
+              </a>
             </p>
           </div>
 
