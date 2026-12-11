@@ -1,0 +1,25 @@
+{
+  "name": "reliefgrid-openclaw-ops",
+  "version": "1.0.0",
+  "mode": "read_only_advisory",
+  "mcp_server": {
+    "command": "python",
+    "args": ["backend/mcp_server.py"],
+    "allowed_tools": [
+      "get_disaster_overview",
+      "get_active_needs",
+      "get_critical_needs",
+      "get_warehouse_inventory",
+      "get_volunteer_availability",
+      "get_weather_conditions",
+      "get_silent_zones",
+      "get_situation_report"
+    ]
+  },
+  "safety_controls": {
+    "can_authorize_dispatch": false,
+    "can_publish_sentinel_alert": false,
+    "requires_coordinator_jwt": true,
+    "audit_all_briefings": true
+  }
+}

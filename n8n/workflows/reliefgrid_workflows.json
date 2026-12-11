@@ -1,0 +1,67 @@
+{
+  "name": "ReliefGrid n8n Automation Workflows",
+  "workflows": [
+    {
+      "id": "wf-1-critical-need-notify",
+      "name": "1. Critical Emergency Need Detected -> Notify Coordinator",
+      "trigger": { "type": "webhook", "path": "/webhook/reliefgrid-critical-need" },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "nodes": [
+        { "name": "Webhook Trigger", "type": "n8n-nodes-base.webhook" },
+        { "name": "Notify Coordinator Channel", "type": "n8n-nodes-base.httpRequest" },
+        {
+          "name": "Log Execution to FastAPI",
+          "type": "n8n-nodes-base.httpRequest",
+          "url": "={{$env.RELIEFGRID_API_URL}}/api/v1/webhooks/n8n/callback",
+          "headers": { "X-N8N-Secret": "={{$env.N8N_WEBHOOK_SECRET}}" },
+          "body": { "workflow": "critical_need_notify" }
+        }
+      ]
+    },
+    {
+      "id": "wf-2-volunteer-timeout-reassign",
+      "name": "2. Volunteer Timeout -> Follow-up & Reassignment",
+      "trigger": { "type": "interval", "minutes": 5 },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "nodes": [
+        { "name": "Poll Pending Tasks", "type": "n8n-nodes-base.httpRequest" },
+        { "name": "Escalate Timed-Out Task", "type": "n8n-nodes-base.httpRequest", "body": { "workflow": "volunteer_timeout_reassign" } }
+      ]
+    },
+    {
+      "id": "wf-3-delivery-confirmation-sync",
+      "name": "3. Delivery Confirmation -> Close Task & Update Stock",
+      "trigger": { "type": "webhook", "path": "/webhook/reliefgrid-delivery" },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "nodes": [
+        { "name": "Webhook Trigger", "type": "n8n-nodes-base.webhook" },
+        { "name": "Close Task in FastAPI", "type": "n8n-nodes-base.httpRequest", "body": { "workflow": "delivery_confirmation_sync" } }
+      ]
+    },
+    {
+      "id": "wf-4-critical-escalation",
+      "name": "4. Unresolved Critical Need -> Escalate to Coordinator",
+      "trigger": { "type": "interval", "minutes": 10 },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "nodes": [
+        { "name": "Check Critical Deadlines", "type": "n8n-nodes-base.httpRequest" },
+        { "name": "Trigger Critical Escalation", "type": "n8n-nodes-base.httpRequest", "body": { "workflow": "critical_escalation" } }
+      ]
+    },
+    {
+      "id": "wf-5-severe-weather-risk-review",
+      "name": "5. Severe Weather (Open-Meteo) -> Trigger Risk Review",
+      "trigger": { "type": "interval", "minutes": 15 },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "nodes": [
+        { "name": "Fetch Open-Meteo Forecast", "type": "n8n-nodes-base.httpRequest" },
+        { "name": "Trigger Risk Review Callback", "type": "n8n-nodes-base.httpRequest", "body": { "workflow": "severe_weather_risk_review" } }
+      ]
+    }
+  ]
+}
