@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { doc, getFirestore, setDoc } from "firebase/firestore";
+import { doc, getFirestore, onSnapshot, setDoc } from "firebase/firestore";
 
 export const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyB33S7uU0iYlx6U3Oo_NDyknBVK36T_Ypo",
@@ -33,5 +33,28 @@ export async function syncLiveStateToFirebase(payload: unknown): Promise<void> {
     );
   } catch {
     // Offline or Firestore rules not yet enabled; localStorage remains active
+  }
+}
+
+export function subscribeLiveStateFromFirebase<T>(
+  onRemoteState: (state: T) => void
+): () => void {
+  if (typeof window === "undefined") return () => {};
+  try {
+    const db = getDb();
+    return onSnapshot(
+      doc(db, "reliefgrid", "live_state"),
+      (snap) => {
+        const data = snap.data() as { state?: T } | undefined;
+        if (data?.state) {
+          onRemoteState(data.state);
+        }
+      },
+      () => {
+        // Ignore transient offline/permission listener errors
+      }
+    );
+  } catch {
+    return () => {};
   }
 }

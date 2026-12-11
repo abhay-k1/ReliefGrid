@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { subscribeLiveStateFromFirebase } from "@/lib/firebase";
 import {
   DispatchTask,
   ReliefState,
@@ -22,6 +23,14 @@ const NEXT_STATUS: Record<TaskStatus, { next: TaskStatus; label: string } | null
 export default function VolunteerPage() {
   const [state, setState] = useState<ReliefState>(() => loadReliefState());
   const [scoutReply, setScoutReply] = useState<string | null>(null);
+
+  useEffect(() => {
+    return subscribeLiveStateFromFirebase<ReliefState>((remote) => {
+      if (remote?.hub && Array.isArray(remote.tasks)) {
+        setState(remote);
+      }
+    });
+  }, []);
 
   const advanceTask = (id: string) => {
     const nextTasks: DispatchTask[] = state.tasks.map((t) => {

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { subscribeLiveStateFromFirebase } from "@/lib/firebase";
 import {
   ReliefState,
   ZoneState,
@@ -99,6 +100,14 @@ export default function CommandCenterPage() {
   const [geoError, setGeoError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [committedNotice, setCommittedNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    return subscribeLiveStateFromFirebase<ReliefState>((remote) => {
+      if (remote?.hub && Array.isArray(remote.zones)) {
+        setState(remote);
+      }
+    });
+  }, []);
 
   const rankedZones = useMemo(() => {
     return [...state.zones].sort(
