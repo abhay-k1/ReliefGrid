@@ -1,3 +1,5 @@
+import { syncLiveStateToFirebase } from "@/lib/firebase";
+
 export type Channel = "pwa" | "sms" | "whatsapp";
 export type MediaKind = "text" | "voice" | "photo";
 export type Urgency = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
@@ -519,6 +521,7 @@ export function saveReliefState(state: ReliefState): void {
   } catch {
     // ignore storage errors
   }
+  void syncLiveStateToFirebase(state);
 }
 
 function assignVehicleForNeed(needType: ExtractedFields["needType"], zoneCode: string): {
