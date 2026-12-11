@@ -48,10 +48,11 @@ function runSeededSim(seed: number): SimRow[] {
 }
 
 const QUICK_LOCATIONS = [
-  "Baytown, Texas",
-  "Galveston Island, Texas",
-  "Kochi, Kerala",
-  "Pune, India",
+  "Nagpur, Maharashtra",
+  "Chandrapur, Maharashtra",
+  "Wardha, Maharashtra",
+  "Bhandara, Maharashtra",
+  "Gadchiroli, Maharashtra",
 ];
 
 function ProvenanceTag({
@@ -438,7 +439,7 @@ export default function CommandCenterPage() {
                     void handleAddLocation();
                   }
                 }}
-                placeholder="e.g. Baytown, Texas or Kochi, Kerala"
+                placeholder="e.g. Chandrapur, Maharashtra or Hinganghat, India"
                 style={{
                   flex: "1 1 240px",
                   minHeight: "44px",

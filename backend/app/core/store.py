@@ -29,21 +29,37 @@ class InMemoryStore:
             "silent_zone_scouting": True,
         }
         self.zones: dict[str, dict[str, Any]] = {
-            "ZONE-14": {
-                "code": "ZONE-14",
-                "name": "Riverside Ward 14",
-                "population_estimate": 4200,
-                "flood_risk_score": 0.86,
+            "NGP-AMB": {
+                "code": "NGP-AMB",
+                "name": "Ambazari Basin, Nagpur",
+                "population_estimate": 48000,
+                "flood_risk_score": 0.88,
                 "expected_reports_per_hour": 8.0,
                 "is_silent_flagged": False,
             },
-            "ZONE-07": {
-                "code": "ZONE-07",
-                "name": "East Embankment 7",
-                "population_estimate": 3100,
-                "flood_risk_score": 0.91,
+            "CHD-IRA": {
+                "code": "CHD-IRA",
+                "name": "Irai River Ward, Chandrapur",
+                "population_estimate": 36000,
+                "flood_risk_score": 0.92,
                 "expected_reports_per_hour": 6.5,
                 "is_silent_flagged": True,
+            },
+            "NGP-KMP": {
+                "code": "NGP-KMP",
+                "name": "Kamptee Kanhan Bank, Nagpur",
+                "population_estimate": 34000,
+                "flood_risk_score": 0.81,
+                "expected_reports_per_hour": 5.5,
+                "is_silent_flagged": False,
+            },
+            "WRD-HGN": {
+                "code": "WRD-HGN",
+                "name": "Hinganghat, Wardha",
+                "population_estimate": 29000,
+                "flood_risk_score": 0.74,
+                "expected_reports_per_hour": 5.0,
+                "is_silent_flagged": False,
             },
         }
         self.audit_events: list[AuditEventRecord] = []

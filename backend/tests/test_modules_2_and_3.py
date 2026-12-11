@@ -18,7 +18,7 @@ class TestModules2And3(unittest.TestCase):
                 "channel": "whatsapp",
                 "media_kind": "text",
                 "raw_text": "paani bahut badh gaya hai, 12 log chhat par, 2 bacche",
-                "location": {"lat": 19.076, "lng": 72.8777},
+                "location": {"lat": 21.1325, "lng": 79.0432},
                 "consent_granted": True,
             },
         )
@@ -27,7 +27,7 @@ class TestModules2And3(unittest.TestCase):
         t1 = self.client.post(
             "/api/v1/triage/process",
             headers={"X-Role": "coordinator"},
-            json={"report_id": r1.json()["id"], "zone_code": "ZONE-14"},
+            json={"report_id": r1.json()["id"], "zone_code": "NGP-AMB"},
         )
         self.assertEqual(t1.status_code, 200)
         c1 = t1.json()["cluster"]
@@ -42,15 +42,15 @@ class TestModules2And3(unittest.TestCase):
             json={
                 "channel": "sms",
                 "media_kind": "text",
-                "raw_text": "14 people on roof in Ward 14 need boat rescue",
-                "location": {"lat": 19.0765, "lng": 72.8780},
+                "raw_text": "14 people on roof in Ambazari Nagpur need boat rescue",
+                "location": {"lat": 21.1328, "lng": 79.0435},
                 "consent_granted": True,
             },
         )
         t2 = self.client.post(
             "/api/v1/triage/process",
             headers={"X-Role": "coordinator"},
-            json={"report_id": r2.json()["id"], "zone_code": "ZONE-14"},
+            json={"report_id": r2.json()["id"], "zone_code": "NGP-AMB"},
         )
         self.assertEqual(t2.status_code, 200)
         self.assertTrue(t2.json()["merged"])
@@ -84,14 +84,14 @@ class TestModules2And3(unittest.TestCase):
         self.assertEqual(scan.status_code, 200)
         flagged = scan.json()["flagged_silent_zones"]
         codes = {z["zone_code"] for z in flagged}
-        self.assertIn("ZONE-07", codes)
+        self.assertIn("CHD-IRA", codes)
 
         sitrep = self.client.get(
             "/api/v1/command-center/situation-report",
             headers={"X-Role": "coordinator"},
         )
         self.assertEqual(sitrep.status_code, 200)
-        self.assertIn("ZONE-07", sitrep.json()["metrics"]["silent_zones"])
+        self.assertIn("CHD-IRA", sitrep.json()["metrics"]["silent_zones"])
 
     def test_three_strategy_simulator_and_feature_flags(self) -> None:
         sim = self.client.post(
@@ -120,7 +120,7 @@ class TestModules2And3(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         body = res.json()
         self.assertIsNotNone(body["recommended_first_move"])
-        self.assertEqual(body["recommended_first_move"]["zone_code"], "ZONE-07")
+        self.assertEqual(body["recommended_first_move"]["zone_code"], "CHD-IRA")
         self.assertGreaterEqual(len(body["queue"]), 2)
 
 

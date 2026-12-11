@@ -25,18 +25,18 @@ def generate_synthetic_scenario(seed: int = 42) -> dict[str, Any]:
     """Generate a reproducible flood scenario with blackout zones, noise, and resources (Section 6)."""
     rng = random.Random(seed)
     zones = [
-        {"code": "ZONE-14", "name": "Riverside Ward 14", "risk": 0.88, "blackout": False, "lat": 19.076, "lng": 72.878},
-        {"code": "ZONE-07", "name": "East Embankment 7", "risk": 0.92, "blackout": True, "lat": 19.092, "lng": 72.895},
-        {"code": "ZONE-21", "name": "Lowland Colony 21", "risk": 0.81, "blackout": False, "lat": 19.061, "lng": 72.862},
-        {"code": "ZONE-03", "name": "Old Creek 3", "risk": 0.76, "blackout": True, "lat": 19.105, "lng": 72.871},
+        {"code": "NGP-AMB", "name": "Ambazari Basin, Nagpur", "risk": 0.88, "blackout": False, "lat": 21.1325, "lng": 79.0432},
+        {"code": "CHD-IRA", "name": "Irai River Ward, Chandrapur", "risk": 0.92, "blackout": True, "lat": 19.9615, "lng": 79.2961},
+        {"code": "NGP-KMP", "name": "Kamptee Kanhan Bank, Nagpur", "risk": 0.81, "blackout": False, "lat": 21.2233, "lng": 79.1903},
+        {"code": "GAD-GAD", "name": "Wainganga Ward, Gadchiroli", "risk": 0.79, "blackout": True, "lat": 20.1809, "lng": 80.0048},
     ]
-    closed_zones = {"ZONE-07", "ZONE-14"}
+    closed_zones = {"CHD-IRA", "NGP-AMB"}
 
     resources = [
-        SimResource("RES-BOAT-1", "WH-1", "boat", "boat", 20, GeoPoint(lat=19.080, lng=72.880), stock_units=250),
-        SimResource("RES-BOAT-2", "WH-2", "boat", "boat", 18, GeoPoint(lat=19.068, lng=72.869), stock_units=220),
-        SimResource("RES-TRUCK-1", "WH-1", "truck", "driver", 30, GeoPoint(lat=19.082, lng=72.884), stock_units=400),
-        SimResource("RES-VAN-1", "WH-2", "van", "medic", 15, GeoPoint(lat=19.065, lng=72.865), stock_units=180),
+        SimResource("RES-BOAT-1", "WH-NGP", "boat", "boat", 20, GeoPoint(lat=21.1458, lng=79.0882), stock_units=250),
+        SimResource("RES-BOAT-2", "WH-CHD", "boat", "boat", 18, GeoPoint(lat=19.9700, lng=79.2900), stock_units=220),
+        SimResource("RES-TRUCK-1", "WH-NGP", "truck", "driver", 30, GeoPoint(lat=21.1458, lng=79.0882), stock_units=400),
+        SimResource("RES-VAN-1", "WH-WRD", "van", "medic", 15, GeoPoint(lat=20.7453, lng=78.6022), stock_units=180),
     ]
 
     needs: list[SimNeed] = []

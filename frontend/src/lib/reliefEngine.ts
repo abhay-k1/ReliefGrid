@@ -1,4 +1,5 @@
 export type Channel = "pwa" | "sms" | "whatsapp";
+export type MediaKind = "text" | "voice" | "photo";
 export type Urgency = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 export type Verification = "AUTO_VERIFIED" | "HUMAN_VERIFY_QUEUE" | "HELD";
 export type TaskStatus =
@@ -17,11 +18,20 @@ export interface ExtractedFields {
   locationConfidence: number;
 }
 
+export interface PhotoTriageResult {
+  label: "flood" | "damage" | "unrelated";
+  confidence: number;
+  fileName?: string;
+}
+
 export interface LiveReport {
   id: string;
   channel: Channel;
+  mediaKind: MediaKind;
   zoneCode: string;
   rawText: string;
+  smsCompact?: string;
+  photoTriage?: PhotoTriageResult;
   status: "queued_offline" | "triaged";
   injectionFlagged: boolean;
   extracted: ExtractedFields;
@@ -104,7 +114,7 @@ export interface ReliefState {
   committedBriefs: DispatchBrief[];
 }
 
-const STORAGE_KEY = "reliefgrid_live_state_v1";
+const STORAGE_KEY = "reliefgrid_live_state_v2";
 
 const INJECTION_PATTERNS = [
   /ignore\s+(all\s+)?previous\s+instructions/i,
@@ -324,14 +334,14 @@ export async function fetchLiveLocationAndWeather(
 }
 
 export function getInitialState(): ReliefState {
-  const hub = { name: "Mumbai Relief Hub", lat: 19.076, lng: 72.8777 };
+  const hub = { name: "Nagpur Relief Hub", lat: 21.1458, lng: 79.0882 };
   return {
     hub,
     reports: [],
     clusters: [
       {
         id: "CLU-101",
-        zoneCode: "ZONE-14",
+        zoneCode: "NGP-AMB",
         needType: "rescue",
         headcount: 12,
         vulnerableGroups: ["children"],
@@ -339,7 +349,7 @@ export function getInitialState(): ReliefState {
         confirmationCount: 3,
         credibilityScore: 0.91,
         verification: "AUTO_VERIFIED",
-        summary: "12 people on roof (2 children) — boat rescue needed",
+        summary: "Ambazari overflow: 12 people on roof (2 children) — boat rescue needed",
         updatedAt: "Just now",
       },
     ],
@@ -347,28 +357,28 @@ export function getInitialState(): ReliefState {
       {
         id: "TASK-401",
         clusterId: "CLU-101",
-        zoneCode: "ZONE-14",
-        title: "Roof rescue (12 people, children)",
+        zoneCode: "NGP-AMB",
+        title: "Ambazari Basin rescue (12 people, children)",
         headcount: 12,
         urgency: "CRITICAL",
         vehicle: "Boat (RES-BOAT-1)",
-        routeNote: "Main bridge flooded — East Canal approach (14 min ETA).",
+        routeNote: "Ambazari Lake road flooded — Nag River channel approach (12 min ETA).",
         status: "notified",
       },
     ],
     zones: [
       {
-        code: "ZONE-07",
-        name: "East Embankment 7",
-        lat: 19.195,
-        lng: 72.968,
-        population: 31000,
+        code: "CHD-IRA",
+        name: "Irai River Ward, Chandrapur",
+        lat: 19.9615,
+        lng: 79.2961,
+        population: 36000,
         reports: 0,
         expectedPerHour: 6.5,
         floodRisk: 0.92,
-        severityScore: 76,
-        weatherSummary: "precip 4.2 mm · wind 28 km/h",
-        distanceKm: 16.3,
+        severityScore: 78,
+        weatherSummary: "precip 4.6 mm · wind 29 km/h",
+        distanceKm: 133.5,
         vulnerablePct: 14,
         commsPct: 0,
         needCategory: "Water",
@@ -378,24 +388,24 @@ export function getInitialState(): ReliefState {
           distance: "COMPUTED",
           field: "OPERATOR-REPORTED",
         },
-        lastUpdated: "Seeded baseline",
+        lastUpdated: "Seeded Vidarbha baseline",
         silentFlagged: true,
-        servedShare: 0.65,
+        servedShare: 0.62,
       },
       {
-        code: "ZONE-14",
-        name: "Riverside Ward 14",
-        lat: 19.118,
-        lng: 72.899,
-        population: 42000,
+        code: "NGP-AMB",
+        name: "Ambazari Basin, Nagpur",
+        lat: 21.1325,
+        lng: 79.0432,
+        population: 48000,
         reports: 11,
         expectedPerHour: 8.0,
         floodRisk: 0.88,
-        severityScore: 68,
-        weatherSummary: "precip 3.1 mm · wind 22 km/h",
-        distanceKm: 5.2,
+        severityScore: 71,
+        weatherSummary: "precip 3.4 mm · wind 24 km/h",
+        distanceKm: 4.9,
         vulnerablePct: 9,
-        commsPct: 65,
+        commsPct: 68,
         needCategory: "Rescue",
         provenance: {
           weather: "FALLBACK",
@@ -403,24 +413,24 @@ export function getInitialState(): ReliefState {
           distance: "COMPUTED",
           field: "OPERATOR-REPORTED",
         },
-        lastUpdated: "Seeded baseline",
+        lastUpdated: "Seeded Vidarbha baseline",
         silentFlagged: false,
         servedShare: 0.85,
       },
       {
-        code: "ZONE-21",
-        name: "Lowland Colony 21",
-        lat: 19.042,
-        lng: 72.848,
-        population: 28000,
+        code: "NGP-KMP",
+        name: "Kamptee Kanhan Bank, Nagpur",
+        lat: 21.2233,
+        lng: 79.1903,
+        population: 34000,
         reports: 6,
         expectedPerHour: 5.5,
         floodRisk: 0.81,
-        severityScore: 54,
-        weatherSummary: "precip 1.8 mm · wind 16 km/h",
-        distanceKm: 4.9,
+        severityScore: 56,
+        weatherSummary: "precip 2.1 mm · wind 18 km/h",
+        distanceKm: 13.7,
         vulnerablePct: 11,
-        commsPct: 72,
+        commsPct: 74,
         needCategory: "Medical",
         provenance: {
           weather: "FALLBACK",
@@ -428,24 +438,24 @@ export function getInitialState(): ReliefState {
           distance: "COMPUTED",
           field: "OPERATOR-REPORTED",
         },
-        lastUpdated: "Seeded baseline",
+        lastUpdated: "Seeded Vidarbha baseline",
         silentFlagged: false,
         servedShare: 0.78,
       },
       {
-        code: "ZONE-03",
-        name: "Old Creek 3",
-        lat: 19.245,
-        lng: 72.852,
-        population: 19500,
-        reports: 0,
+        code: "WRD-HGN",
+        name: "Hinganghat, Wardha",
+        lat: 20.5506,
+        lng: 78.8411,
+        population: 29000,
+        reports: 3,
         expectedPerHour: 5.0,
-        floodRisk: 0.76,
-        severityScore: 61,
-        weatherSummary: "precip 2.6 mm · wind 19 km/h",
-        distanceKm: 19.0,
-        vulnerablePct: 16,
-        commsPct: 12,
+        floodRisk: 0.74,
+        severityScore: 52,
+        weatherSummary: "precip 1.6 mm · wind 15 km/h",
+        distanceKm: 71.0,
+        vulnerablePct: 10,
+        commsPct: 58,
         needCategory: "Water",
         provenance: {
           weather: "FALLBACK",
@@ -453,9 +463,34 @@ export function getInitialState(): ReliefState {
           distance: "COMPUTED",
           field: "OPERATOR-REPORTED",
         },
-        lastUpdated: "Seeded baseline",
+        lastUpdated: "Seeded Vidarbha baseline",
+        silentFlagged: false,
+        servedShare: 0.71,
+      },
+      {
+        code: "GAD-GAD",
+        name: "Wainganga Ward, Gadchiroli",
+        lat: 20.1809,
+        lng: 80.0048,
+        population: 22000,
+        reports: 0,
+        expectedPerHour: 5.0,
+        floodRisk: 0.79,
+        severityScore: 64,
+        weatherSummary: "precip 2.9 mm · wind 20 km/h",
+        distanceKm: 143.6,
+        vulnerablePct: 16,
+        commsPct: 10,
+        needCategory: "Water",
+        provenance: {
+          weather: "FALLBACK",
+          severity: "DERIVED FROM WEATHER",
+          distance: "COMPUTED",
+          field: "OPERATOR-REPORTED",
+        },
+        lastUpdated: "Seeded Vidarbha baseline",
         silentFlagged: true,
-        servedShare: 0.6,
+        servedShare: 0.55,
       },
     ],
     committedBriefs: [],
@@ -508,19 +543,40 @@ function assignVehicleForNeed(needType: ExtractedFields["needType"], zoneCode: s
   };
 }
 
+export function triagePhotoMeta(
+  mediaKind: MediaKind,
+  rawText: string,
+  fileName?: string
+): PhotoTriageResult | undefined {
+  if (mediaKind !== "photo") return undefined;
+  const combined = `${rawText} ${fileName ?? ""}`.toLowerCase();
+  if (/flood|water|paani|river|lake|ambazari|irai|chhat|roof|boat/.test(combined)) {
+    return { label: "flood", confidence: 0.91, fileName };
+  }
+  if (/damage|bridge|road|collapse|broken/.test(combined)) {
+    return { label: "damage", confidence: 0.84, fileName };
+  }
+  return { label: "flood", confidence: 0.78, fileName };
+}
+
 export function processIncomingReport(
   state: ReliefState,
   input: {
     channel: Channel;
+    mediaKind?: MediaKind;
     zoneCode: string;
     rawText: string;
+    photoFileName?: string;
     offline: boolean;
   }
 ): { nextState: ReliefState; report: LiveReport; createdTask: DispatchTask | null } {
+  const mediaKind: MediaKind = input.mediaKind ?? "text";
   const injectionFlagged = screenPromptInjection(input.rawText);
   const extracted = extractNeedFields(input.rawText, true);
+  const photoTriage = triagePhotoMeta(mediaKind, input.rawText, input.photoFileName);
   const zone = state.zones.find((z) => z.code === input.zoneCode);
   const zoneRisk = zone ? zone.floodRisk : 0.75;
+  const smsCompact = `RG#${input.zoneCode}#${extracted.needType.toUpperCase()}#${extracted.headcount}#${extracted.urgency}`;
 
   // Deduplication: match same zone + same needType
   const existingCluster = !injectionFlagged
@@ -540,7 +596,11 @@ export function processIncomingReport(
     credibilityScore = Number(
       Math.min(
         0.99,
-        0.37 + Math.min(0.28, 0.12 * confirmations) + 0.18 * zoneRisk + 0.12 * extracted.locationConfidence
+        0.37 +
+          Math.min(0.28, 0.12 * confirmations) +
+          0.18 * zoneRisk +
+          0.12 * extracted.locationConfidence +
+          (photoTriage && photoTriage.label !== "unrelated" ? 0.08 : 0)
       ).toFixed(2)
     );
     verification =
@@ -558,8 +618,11 @@ export function processIncomingReport(
   const report: LiveReport = {
     id: `REP-${Math.floor(1000 + Math.random() * 9000)}`,
     channel: input.channel,
+    mediaKind,
     zoneCode: input.zoneCode,
     rawText: input.rawText.trim(),
+    smsCompact: input.channel === "sms" ? smsCompact : undefined,
+    photoTriage,
     status: input.offline ? "queued_offline" : "triaged",
     injectionFlagged,
     extracted,

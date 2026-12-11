@@ -74,11 +74,11 @@ export default function VolunteerPage() {
             }}
           >
             <div className="rg-eyebrow" style={{ color: "#C23B0B" }}>
-              Silent-zone scout check · ZONE-07 (East Embankment 7)
+              Silent-zone scout check · CHD-IRA (Irai River Ward, Chandrapur)
             </div>
             <p style={{ fontSize: "15px", lineHeight: 1.45 }}>
               Zero reports received in 60 min despite 92% flood risk. Are you
-              near East Embankment 7?
+              near Irai River Ward, Chandrapur?
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
               {[
