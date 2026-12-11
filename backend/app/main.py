@@ -2,7 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.core.db import check_database_health
 from app.modules.admin.router import router as admin_router
+from app.modules.auth.router import router as auth_router
 from app.modules.command_center.router import router as command_center_router
 from app.modules.dispatch.router import router as dispatch_router
 from app.modules.intake.router import router as intake_router
@@ -16,22 +18,28 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version=settings.version,
-        description="ReliefGrid modular monolith API (Module 1: Foundation & System Architecture)",
+        description="ReliefGrid modular monolith API",
     )
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 
     @app.get("/health", tags=["Health"])
-    def health() -> dict[str, str]:
-        return {"status": "ok", "service": "reliefgrid-api", "version": settings.version}
+    def health() -> dict:
+        return {
+            "status": "ok",
+            "service": "reliefgrid-api",
+            "version": settings.version,
+            "database": check_database_health(),
+        }
 
     for router in (
+        auth_router,
         intake_router,
         triage_router,
         resources_router,

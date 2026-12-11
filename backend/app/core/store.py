@@ -1,5 +1,6 @@
+from dataclasses import dataclass, field
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from app.core.domain import (
     AuditEventRecord,
@@ -8,20 +9,64 @@ from app.core.domain import (
     TaskRecord,
     WarehouseRecord,
 )
+from app.core.security import UserRole, hash_password
+
+
+@dataclass
+class UserRecord:
+    email: str
+    full_name: str
+    role: UserRole
+    password_hash: str
+    id: UUID = field(default_factory=uuid4)
+    is_active: bool = True
 
 
 class InMemoryStore:
-    """Shared data layer for Modules 1–3 (swap for PostGIS + Redis in production)."""
+    """Shared state store for unit tests and local fallback when DATABASE_URL is unset."""
 
     def __init__(self) -> None:
         self.reset()
 
     def reset(self) -> None:
+        self.users: dict[str, UserRecord] = {
+            "citizen@reliefgrid.in": UserRecord(
+                email="citizen@reliefgrid.in",
+                full_name="Asha Citizen",
+                role=UserRole.CITIZEN,
+                password_hash=hash_password("CitizenPass!123"),
+            ),
+            "volunteer@reliefgrid.in": UserRecord(
+                email="volunteer@reliefgrid.in",
+                full_name="Rohan Volunteer",
+                role=UserRole.VOLUNTEER,
+                password_hash=hash_password("VolunteerPass!123"),
+            ),
+            "ngo@reliefgrid.in": UserRecord(
+                email="ngo@reliefgrid.in",
+                full_name="Meera NGO Manager",
+                role=UserRole.NGO_MANAGER,
+                password_hash=hash_password("NgoPass!123"),
+            ),
+            "coordinator@reliefgrid.in": UserRecord(
+                email="coordinator@reliefgrid.in",
+                full_name="Vikram Coordinator",
+                role=UserRole.COORDINATOR,
+                password_hash=hash_password("CoordinatorPass!123"),
+            ),
+            "admin@reliefgrid.in": UserRecord(
+                email="admin@reliefgrid.in",
+                full_name="ReliefGrid Admin",
+                role=UserRole.ADMIN,
+                password_hash=hash_password("AdminPass!123"),
+            ),
+        }
         self.reports: dict[UUID, ReportRecord] = {}
         self.clusters: dict[UUID, NeedClusterRecord] = {}
         self.warehouses: dict[UUID, WarehouseRecord] = {}
         self.stock: dict[UUID, dict[str, dict[str, Any]]] = {}
         self.tasks: dict[UUID, TaskRecord] = {}
+        self.sentinel_alerts: dict[UUID, dict[str, Any]] = {}
         self.closed_roads: set[str] = set()
         self.feature_flags: dict[str, bool] = {
             "ai_extraction": True,

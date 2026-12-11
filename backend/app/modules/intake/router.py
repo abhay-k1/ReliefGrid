@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.domain import ReportCreate, ReportRecord
-from app.core.security import UserRole, get_current_role
+from app.core.security import UserRole, get_optional_role
 from app.core.store import store
 
 router = APIRouter(prefix="/intake", tags=["1. Intake Service"])
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/intake", tags=["1. Intake Service"])
 @router.post("/reports", response_model=ReportRecord, status_code=status.HTTP_201_CREATED)
 def submit_report(
     payload: ReportCreate,
-    role: UserRole = Depends(get_current_role),
+    role: UserRole = Depends(get_optional_role),
 ) -> ReportRecord:
     """Accept an app, SMS, or WhatsApp report and record consent & location."""
     if not payload.consent_granted:
