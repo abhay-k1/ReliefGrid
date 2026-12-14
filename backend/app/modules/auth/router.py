@@ -33,6 +33,7 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     role: UserRole
     email: str
+    full_name: str = ""
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
@@ -65,7 +66,12 @@ def register(payload: RegisterRequest) -> TokenResponse:
         payload={"email": email_norm, "role": assigned_role.value},
     )
     token = create_access_token(str(user.id), user.email, user.role)
-    return TokenResponse(access_token=token, role=user.role, email=user.email)
+    return TokenResponse(
+        access_token=token,
+        role=user.role,
+        email=user.email,
+        full_name=user.full_name,
+    )
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -77,6 +83,11 @@ def login(payload: LoginRequest) -> TokenResponse:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
         )
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is suspended. Contact an administrator.",
+        )
     token = create_access_token(str(user.id), user.email, user.role)
     store.log_audit(
         actor_role=user.role.value,
@@ -86,7 +97,12 @@ def login(payload: LoginRequest) -> TokenResponse:
         entity_id=str(user.id),
         payload={"email": email_norm},
     )
-    return TokenResponse(access_token=token, role=user.role, email=user.email)
+    return TokenResponse(
+        access_token=token,
+        role=user.role,
+        email=user.email,
+        full_name=user.full_name,
+    )
 
 
 @router.get("/me", response_model=AuthenticatedUser)

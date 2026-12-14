@@ -6,6 +6,7 @@ export interface AuthTokenResponse {
   token_type: string;
   role: string;
   email: string;
+  full_name?: string;
 }
 
 export async function loginApi(
@@ -18,10 +19,128 @@ export async function loginApi(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
+  if (res.status === 403) {
+    const err = (await res.json().catch(() => ({}))) as { detail?: string };
+    throw new Error(err.detail || "Account is suspended.");
+  }
   if (!res.ok) {
-    throw new Error("Invalid credentials");
+    throw new Error("Invalid email or password.");
   }
   return (await res.json()) as AuthTokenResponse;
+}
+
+export async function fetchAdminUsersApi(token: string) {
+  if (!API_BASE_URL) return null;
+  const res = await fetch(`${API_BASE_URL}/api/v1/admin/users`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`Failed to load users (${res.status})`);
+  return (await res.json()) as Array<{
+    id: string;
+    email: string;
+    full_name: string;
+    role: string;
+    is_active: boolean;
+  }>;
+}
+
+export async function createAdminUserApi(
+  token: string,
+  payload: { email: string; full_name: string; password: string; role: string }
+) {
+  if (!API_BASE_URL) return null;
+  const res = await fetch(`${API_BASE_URL}/api/v1/admin/users`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { detail?: string };
+    throw new Error(err.detail || "Failed to create user");
+  }
+  return await res.json();
+}
+
+export async function updateAdminUserApi(
+  token: string,
+  email: string,
+  payload: { role?: string; is_active?: boolean }
+) {
+  if (!API_BASE_URL) return null;
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/admin/users/${encodeURIComponent(email)}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { detail?: string };
+    throw new Error(err.detail || "Failed to update user");
+  }
+  return await res.json();
+}
+
+export async function fetchFeatureFlagsApi() {
+  if (!API_BASE_URL) return null;
+  const res = await fetch(`${API_BASE_URL}/api/v1/admin/feature-flags`);
+  if (!res.ok) return null;
+  return (await res.json()) as Record<string, boolean>;
+}
+
+export async function updateFeatureFlagsApi(
+  token: string,
+  payload: Record<string, boolean>
+) {
+  if (!API_BASE_URL) return null;
+  const res = await fetch(`${API_BASE_URL}/api/v1/admin/feature-flags`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error("Failed to update feature flags");
+  return (await res.json()) as Record<string, boolean>;
+}
+
+export async function fetchMetricsApi() {
+  if (!API_BASE_URL) return null;
+  const res = await fetch(`${API_BASE_URL}/api/v1/admin/metrics`);
+  if (!res.ok) return null;
+  return (await res.json()) as {
+    reports_total: number;
+    clusters_total: number;
+    tasks_total: number;
+    audit_events_total: number;
+    feature_flags: Record<string, boolean>;
+  };
+}
+
+export async function fetchAuditLogApi(token: string) {
+  if (!API_BASE_URL) return null;
+  const res = await fetch(`${API_BASE_URL}/api/v1/admin/audit-log`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  return (await res.json()) as Array<{
+    id: number;
+    actor_role: string;
+    module: string;
+    action: string;
+    entity_type: string;
+    entity_id: string;
+    payload: Record<string, unknown>;
+    created_at?: string;
+  }>;
 }
 
 export async function submitReportApi(payload: {

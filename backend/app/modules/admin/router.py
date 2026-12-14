@@ -1,9 +1,19 @@
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
 
 from app.core.domain import AuditEventRecord
-from app.core.security import ROLE_DEFINITIONS, UserRole, require_roles
-from app.core.store import store
+from app.core.security import (
+    ROLE_DEFINITIONS,
+    AuthenticatedUser,
+    UserRole,
+    get_current_user,
+    hash_password,
+    require_roles,
+)
+from app.core.store import UserRecord, store
 
 router = APIRouter(prefix="/admin", tags=["8. Admin & Audit"])
 
@@ -23,6 +33,47 @@ class FeatureFlagUpdate(BaseModel):
     ai_extraction: bool | None = None
     use_optimizer: bool | None = None
     silent_zone_scouting: bool | None = None
+
+
+class AdminUserSummary(BaseModel):
+    id: UUID
+    email: str
+    full_name: str
+    role: UserRole
+    is_active: bool
+
+
+class AdminUserCreate(BaseModel):
+    email: str = Field(..., min_length=3, max_length=200)
+    full_name: str = Field(..., min_length=2, max_length=200)
+    password: str = Field(..., min_length=8, max_length=128)
+    role: UserRole = UserRole.CITIZEN
+
+
+class AdminUserUpdate(BaseModel):
+    role: UserRole | None = None
+    is_active: bool | None = None
+
+
+def _require_admin_user(
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+) -> AuthenticatedUser:
+    if user.role != UserRole.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Role '{user.role.value}' is not permitted for this action.",
+        )
+    return user
+
+
+def _to_user_summary(record: UserRecord) -> AdminUserSummary:
+    return AdminUserSummary(
+        id=record.id,
+        email=record.email,
+        full_name=record.full_name,
+        role=record.role,
+        is_active=record.is_active,
+    )
 
 
 @router.get("/architecture")
@@ -76,3 +127,88 @@ def get_audit_log(
 ) -> list[AuditEventRecord]:
     """Append-only decision and action log."""
     return list(store.audit_events)
+
+
+@router.get("/users", response_model=list[AdminUserSummary])
+def list_users(
+    _admin: Annotated[AuthenticatedUser, Depends(_require_admin_user)],
+) -> list[AdminUserSummary]:
+    """Admin-only: list all registered users without exposing password hashes."""
+    return [_to_user_summary(u) for u in store.users.values()]
+
+
+@router.post("/users", response_model=AdminUserSummary, status_code=status.HTTP_201_CREATED)
+def create_user(
+    payload: AdminUserCreate,
+    admin: Annotated[AuthenticatedUser, Depends(_require_admin_user)],
+) -> AdminUserSummary:
+    """Admin-only: provision a user with any role."""
+    email_norm = payload.email.strip().lower()
+    if email_norm in store.users:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        )
+    record = UserRecord(
+        email=email_norm,
+        full_name=payload.full_name.strip(),
+        role=payload.role,
+        password_hash=hash_password(payload.password),
+    )
+    store.users[email_norm] = record
+    store.log_audit(
+        actor_role=admin.role.value,
+        module="admin",
+        action="user_created",
+        entity_type="user",
+        entity_id=str(record.id),
+        payload={"email": email_norm, "role": record.role.value, "by": admin.email},
+    )
+    return _to_user_summary(record)
+
+
+@router.patch("/users/{email}", response_model=AdminUserSummary)
+def update_user(
+    email: str,
+    payload: AdminUserUpdate,
+    admin: Annotated[AuthenticatedUser, Depends(_require_admin_user)],
+) -> AdminUserSummary:
+    """Admin-only: update a user's role or active status."""
+    email_norm = email.strip().lower()
+    record = store.users.get(email_norm)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found.",
+        )
+    if email_norm == admin.email.lower():
+        if payload.is_active is False:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Administrators cannot suspend their own account.",
+            )
+        if payload.role is not None and payload.role != UserRole.ADMIN:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Administrators cannot demote their own role.",
+            )
+
+    changes: dict[str, object] = {}
+    if payload.role is not None and payload.role != record.role:
+        changes["role_from"] = record.role.value
+        changes["role_to"] = payload.role.value
+        record.role = payload.role
+    if payload.is_active is not None and payload.is_active != record.is_active:
+        changes["is_active"] = payload.is_active
+        record.is_active = payload.is_active
+
+    if changes:
+        store.log_audit(
+            actor_role=admin.role.value,
+            module="admin",
+            action="user_updated",
+            entity_type="user",
+            entity_id=str(record.id),
+            payload={"email": email_norm, "by": admin.email, **changes},
+        )
+    return _to_user_summary(record)

@@ -131,6 +131,87 @@ class TestModule1Foundation(unittest.TestCase):
         self.assertEqual(audit.status_code, 200)
         self.assertGreaterEqual(len(audit.json()), 9)
 
+    def test_admin_user_management_and_normal_user_differentiation(self) -> None:
+        cit = auth_headers(self.client, "citizen@reliefgrid.in", "CitizenPass!123")
+        adm = auth_headers(self.client, "admin@reliefgrid.in", "AdminPass!123")
+
+        # Normal user (citizen) cannot list, create, or update users or toggle feature flags
+        self.assertEqual(self.client.get("/api/v1/admin/users", headers=cit).status_code, 403)
+        self.assertEqual(
+            self.client.post(
+                "/api/v1/admin/users",
+                headers=cit,
+                json={
+                    "email": "x@reliefgrid.in",
+                    "full_name": "Test User",
+                    "password": "Password!123",
+                    "role": "admin",
+                },
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.patch(
+                "/api/v1/admin/feature-flags",
+                headers=cit,
+                json={"ai_extraction": False},
+            ).status_code,
+            403,
+        )
+
+        # Admin can list seeded users
+        users_res = self.client.get("/api/v1/admin/users", headers=adm)
+        self.assertEqual(users_res.status_code, 200)
+        emails = {u["email"] for u in users_res.json()}
+        self.assertIn("citizen@reliefgrid.in", emails)
+        self.assertIn("admin@reliefgrid.in", emails)
+
+        # Admin cannot demote or suspend themselves
+        self.assertEqual(
+            self.client.patch(
+                "/api/v1/admin/users/admin@reliefgrid.in",
+                headers=adm,
+                json={"role": "citizen"},
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            self.client.patch(
+                "/api/v1/admin/users/admin@reliefgrid.in",
+                headers=adm,
+                json={"is_active": False},
+            ).status_code,
+            400,
+        )
+
+        # Admin can create and suspend a user, which blocks login
+        created = self.client.post(
+            "/api/v1/admin/users",
+            headers=adm,
+            json={
+                "email": "fieldlead@reliefgrid.in",
+                "full_name": "Priya Field Lead",
+                "password": "FieldPass!123",
+                "role": "coordinator",
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["role"], "coordinator")
+
+        suspended = self.client.patch(
+            "/api/v1/admin/users/fieldlead@reliefgrid.in",
+            headers=adm,
+            json={"is_active": False},
+        )
+        self.assertEqual(suspended.status_code, 200)
+        self.assertFalse(suspended.json()["is_active"])
+
+        blocked_login = self.client.post(
+            "/api/v1/auth/login",
+            json={"email": "fieldlead@reliefgrid.in", "password": "FieldPass!123"},
+        )
+        self.assertEqual(blocked_login.status_code, 403)
+
 
 if __name__ == "__main__":
     unittest.main()
